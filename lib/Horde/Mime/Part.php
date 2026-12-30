@@ -1998,6 +1998,7 @@ implements ArrayAccess, Countable, RecursiveIterator, Serializable
             if ($ob->getSubType() == 'rfc822') {
                 $ob[] = self::parseMessage($body, array(
                     'forcemime' => true,
+                    'level' => $opts['level'],
                     'no_body' => $opts['no_body']
                 ));
             }
@@ -2160,6 +2161,7 @@ implements ArrayAccess, Countable, RecursiveIterator, Serializable
             /* Boundary needs to appear at beginning of string or right after
              * a LF. */
             if (($pos != 0) && ($text[$pos - 1] != "\n")) {
+                $pos++;
                 continue;
             }
 
