@@ -1488,7 +1488,7 @@ implements ArrayAccess, Countable, RecursiveIterator, Serializable
 
         switch ($this->getPrimaryType()) {
         case 'application':
-            if (strlen($this->getName())) {
+            if (strlen((string)$this->getName())) {
                 return true;
             }
             break;
@@ -1998,6 +1998,7 @@ implements ArrayAccess, Countable, RecursiveIterator, Serializable
             if ($ob->getSubType() == 'rfc822') {
                 $ob[] = self::parseMessage($body, array(
                     'forcemime' => true,
+                    'level' => $opts['level'],
                     'no_body' => $opts['no_body']
                 ));
             }
@@ -2160,6 +2161,7 @@ implements ArrayAccess, Countable, RecursiveIterator, Serializable
             /* Boundary needs to appear at beginning of string or right after
              * a LF. */
             if (($pos != 0) && ($text[$pos - 1] != "\n")) {
+                $pos++;
                 continue;
             }
 
@@ -2502,7 +2504,7 @@ implements ArrayAccess, Countable, RecursiveIterator, Serializable
      */
     public function clearContentTypeParameter($label)
     {
-        $this->setContentTypeParam($label, null);
+        $this->setContentTypeParameter($label, null);
     }
 
     /**
