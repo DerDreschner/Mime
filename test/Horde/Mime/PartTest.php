@@ -561,6 +561,21 @@ C
         );
     }
 
+    public function testParseMessageRfc822NestingLimit()
+    {
+        /* message/rfc822 chains must not reset the nesting counter on
+         * each hop. */
+        $msg = "Subject: innermost\r\n\r\nhi\r\n";
+        for ($i = 0; $i < 300; $i++) {
+            $msg = "MIME-Version: 1.0\r\nContent-Type: message/rfc822\r\n\r\n" . $msg;
+        }
+
+        $this->assertLessThanOrEqual(
+            Horde_Mime_Part::NESTING_LIMIT,
+            iterator_count(Horde_Mime_Part::parseMessage($msg)->partIterator())
+        );
+    }
+
     public function testBug12161()
     {
         $msg = file_get_contents(__DIR__ . '/fixtures/sample_msg2.txt');
@@ -674,6 +689,34 @@ C
             Horde_Mime_Part::getRawPartText($msg, 'body', '1')
         );
         $this->assertNotEmpty(
+            Horde_Mime_Part::getRawPartText($msg, 'body', '2')
+        );
+    }
+
+    public function testBoundaryWithinLineIsIgnored()
+    {
+        $msg = "MIME-Version: 1.0\r\n" .
+            "Content-Type: multipart/mixed; boundary=\"foo\"\r\n\r\n" .
+            "Preamble --foo\r\n" .
+            "--foo\r\nContent-Type: text/plain\r\n\r\n" .
+            "Text --foo\r\nText --foo--\r\n" .
+            "--foo\r\nContent-Type: text/html\r\n\r\n" .
+            "HTML\r\n" .
+            "--foo--\r\n";
+
+        $part = Horde_Mime_Part::parseMessage($msg);
+
+        $this->assertCount(2, $part);
+        $this->assertEquals(
+            "Text --foo\nText --foo--",
+            $part[1]->getContents()
+        );
+        $this->assertEquals(
+            'HTML',
+            $part[2]->getContents()
+        );
+        $this->assertEquals(
+            'HTML',
             Horde_Mime_Part::getRawPartText($msg, 'body', '2')
         );
     }
